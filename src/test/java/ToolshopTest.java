@@ -67,4 +67,8 @@ class ToolshopTest {
     private Locator searchBox() {
         return page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search").setExact(true));
     }
+
+    private void searchFor(String productName) {
+        searchBox().fill(productName);
+    }
 }
