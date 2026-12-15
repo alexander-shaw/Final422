@@ -231,7 +231,11 @@ class ToolshopTest {
     }
 
     private void addToCart() {
-        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add to cart").setExact(true)).click();
+        Locator addButton = page.getByRole(AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Add to cart").setExact(true));
+        // The site disables this button when a product is sold out, so report that clearly.
+        assertThat(addButton).isEnabled();
+        addButton.click();
         assertThat(addedToast()).isVisible();
     }
 
