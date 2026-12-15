@@ -4,9 +4,9 @@ This is the Claude Code working conversation in order, generated from the sessio
 
 Tool commands, their raw output and automated notifications are left out. The transcript did not save some of the assistant's short progress notes, so those are missing; the longer responses describe the results, including failed attempts.
 
-**Prompts:** 59  
+**Prompts:** 63  
 **Started:** Dec 14, 2026, 09:04:18 PM PST  
-**Last entry:** Dec 15, 2026, 02:08:43 AM PST
+**Last entry:** Dec 15, 2026, 10:19:44 AM PST
 
 ---
 
@@ -1292,3 +1292,392 @@ I'm now running the suite five more times: three in the failing order, one in th
 I won't change the test without your approval. If the site turns out to be the cause, the likely fix is a longer maximum wait for Playwright assertions, which wouldn't slow down passing runs.
 
 `ai-log` still isn't pushed. I'll rebuild it with the outcome, check it for personal details, then commit and push it.
+
+### Response (Dec 15, 2026, 02:17:38 AM PST)
+
+**All five approved items are done and pushed, and the code now meets every requirement in the specification that I can check.** Local and remote `main` match at `febe22e`.
+
+| # | Result |
+|---|---|
+| 1 | Fourth T3 case added: "Last name is required" |
+| 2 | Each test passes alone, and the full suite passes in three different orders |
+| 3 | `/chat-exports/` removed; `specifications.md` and `ai-log` each committed separately |
+| 4 | All four T3 messages are in the test class, and the packager now accepts it |
+| 5 | The packager no longer rejects any file type in `ai-log` |
+
+#### Test results
+- **Alone:** T3 (4 cases), T1 and T2 all passed.
+- **Full suite:** it passed with 6 run and 0 failures, errors or skips in the default, reversed and random orders.
+- **Failures:** three full runs failed between about 02:07 and 02:12, including one in the default order. The site was the cause: responses that normally take about half a second took up to 30. The next three runs all passed with no code changes, so this wasn't about test order.
+
+#### AI log
+I checked the pushed log for your name, email, username, computer name, home folder paths, phone numbers and access tokens, and found none. The only email address left is the made-up `casey.tester@example.com`.
+
+The pushed copy ends just before this message. The packaging command rebuilds the log for your ZIP, but that newer version won't be on GitHub unless it's committed again.
+
+#### Before you submit
+1. **Other AI chats:** add any planning chats to `ai-log`. The automatic cleanup doesn't cover them, so ask me to check them first.
+2. **Record the video:** about 5 minutes on one test, with locators shown in the Elements panel and a run of all tests at the end. Run the suite once just before recording, and start a few minutes after the hour.
+3. **Build the ZIP last:**
+
+```bash
+cd ~/Documents/Final422 && ./package-submission.sh /path/to/your-video.mp4
+```
+
+#### One optional change
+Playwright's checks currently give up after 5 seconds. Raising that to 15 would help with brief slowdowns without slowing normal runs, but it wouldn't have saved the runs during this outage.
+
+Do you want me to raise that limit to 15 seconds, rerun the suite, and push the change to `main`?
+
+---
+
+## Step 60
+
+### Prompt (Dec 15, 2026, 06:49:25 AM PST)
+
+Audit the codebase again, compare against specifications.md, and specify exactly what else is needed/missing/or needs to be refactored.
+
+### Response (Dec 15, 2026, 06:49:27 AM PST)
+
+I'll re-read the spec and every tracked file from scratch rather than rely on my earlier audit.
+
+### Response (Dec 15, 2026, 06:58:09 AM PST)
+
+The role-only versions work everywhere I tried them, so four of the five test-id fallbacks aren't needed. Now the fifth one, the search results container.
+
+### Response (Dec 15, 2026, 06:59:17 AM PST)
+
+**The code covers everything T1–T3 ask for, but you're not ready to submit.** The video and ZIP are missing, the AI log may be incomplete, and the locators need tightening. I was wrong to tell you the code met every requirement I could check: five locators use test IDs where the spec's preferred kinds work. I haven't changed anything.
+
+#### Missing
+1. **Video (5 points):** there's no MP4 in the project. It needs about 5 minutes on one test, locators shown in the Elements panel, and a final run of all tests.
+2. **Submission ZIP:** it can't be built without the video. The packaging script worked from start to finish with a stand-in video.
+3. **Other AI chats:** if you used another AI tool, for example to write these prompts, the spec requires that conversation in `ai-log` too.
+4. **Latest AI log:** the copy on GitHub stops before my last report and this audit. The packaging script refreshes it for the ZIP.
+
+#### Needs refactoring
+
+| # | Change | Why |
+|---|---|---|
+| 1 | Replace all five `getByTestId` locators with role and text locators, and remove the test ID setup | The spec puts role, label, placeholder and text first. The three cart amounts and the checkout button passed T1 and T2 this way in a scratch copy. The search results replacement still needs a full test. |
+| 2 | Start each T3 case name with `T3:` | The group name has the prefix, but individual cases show only the error message. |
+| 3 | Raise the assertion timeout from 5 to 15 seconds and drop the separate toast timeout | This helps with brief site slowdowns. |
+| 4 | Check that "Add to cart" is enabled before clicking (optional) | A sold-out product would fail with a clearer error, and sooner than the current 30 seconds. |
+
+The `a.btn-danger` CSS locator can stay, because that link has no role, label or text.
+
+#### Risks
+- **T3 is failing right now:** on Java 17, T1 and T2 passed twice, but all four T3 cases failed both times. The site lists Combination Pliers as out of stock, and the spec requires that product. Stock has come back after past hourly resets, so record 3–10 minutes after the hour.
+- **Full Java 17 pass still pending:** I've queued three runs of the unchanged suite for 7:03 and will report the results.
+- **Edited AI log:** the spec says not to edit prompts. Ours has personal details redacted, light formatting changes and no tool output. The log says so, but check with your instructor if you're unsure.
+- **Locator evidence:** your `[notes]` and `[evidence]` placeholders were never filled in, so I chose the locators from the live site. Check them yourself in DevTools before recording, and leave the prompts as they are.
+- **Public repo:** anyone, including classmates, can see your solution. Consider making it private if your course rules require that.
+
+Do you want me to make changes 1–4 in `ToolshopTest.java`, rerun the full suite, and push each one to `main` as its own commit?
+
+### Response (Dec 15, 2026, 07:07:43 AM PST)
+
+**The unchanged suite passed twice on Java 17, then failed on the third run.** That makes the timeout change (#3) something you need, not just a nice-to-have.
+
+| Run (7:03–7:07) | Order | Result |
+|---|---|---|
+| 1 | Default | 6 passed |
+| 2 | T1, T2, T3 | 6 passed |
+| 3 | Default | 3 passed, 3 failed |
+
+- **T3 stock problem:** this cleared after the 7:00 reset. "Add to cart" worked in all three runs.
+- **What failed in run 3:** T1, T2 and one T3 case each hit the 5-second assertion limit. T1 and T2 were waiting for the home page's product list, and T3 was waiting for the cart table.
+- **Likely cause:** run 1 passed with the same code and order, so this looks like another site slowdown. I didn't measure response times during the run, so I can't confirm that.
+
+**What this changes in the audit:**
+- **Do #3 first.** A 15-second limit gives slow pages more time, but I haven't tested it against these failures. It also won't help with stalls longer than 15 seconds, like the 30-second ones I saw earlier.
+- **Allow time for retakes when recording.** The final run of all tests could fail because of the site. Run the suite just before you record, and redo the take if the site slows down.
+
+Your project files are still unchanged. After the changes, I'd run the full suite several times, including in a different order, and report every result.
+
+Do you want me to make changes 1–4 in `ToolshopTest.java`, starting with the 15-second timeout, and push each one to `main` as its own commit?
+
+---
+
+## Step 61
+
+### Prompt (Dec 15, 2026, 07:58:29 AM PST)
+
+Approved, make all four changes and push each separately
+
+### Response (Dec 15, 2026, 07:58:33 AM PST)
+
+Starting with the timeout. Each change gets tested before I commit and push it.
+
+### Response (Dec 15, 2026, 08:03:39 AM PST)
+
+Change 3 is pushed. Next, the locators (#1). With no test ID needed to tell checkout steps apart, the three per-step "proceed" helpers become one.
+
+### Response (Dec 15, 2026, 08:06:55 AM PST)
+
+Both orders pass, and the one CSS locator is the only non-semantic one left. I'll push that, then do the T3 case names.
+
+### Response (Dec 15, 2026, 08:10:48 AM PST)
+
+The remaining steps are now running in the background. They push the locator change, test and push the T3 names, then apply the "Add to cart" check and run the full suite in two orders.
+
+- **Pushed:** #3, the 15-second timeout (`d9beacc`). The suite passed 6 of 6 after the 8:00 reset. The run just before it failed all four T3 cases at "Add to cart".
+- **Being pushed now:** #1, the role locators. They passed 6 of 6 in both the default and T1, T2, T3 orders.
+- **Still being tested:** #2, the T3 names, and #4, the "Add to cart" check.
+
+I'll only push #4 if it passes, and I'll report all the results when the run finishes.
+
+### Response (Dec 15, 2026, 08:15:23 AM PST)
+
+The check works: a sold-out product now fails with "expected to be enabled" after about 19 seconds instead of about 35. The T3 names show correctly, and the suite passed again, so I'm pushing #4.
+
+### Response (Dec 15, 2026, 08:15:36 AM PST)
+
+**All four changes are tested and pushed to `main`, each as its own commit.** The final code passed all 6 test cases in its last run.
+
+| # | Change | Commit |
+|---|---|---|
+| 3 | Assertion timeout raised from 5 to 15 seconds; separate toast timeout removed | `d9beacc` |
+| 1 | All five test ID locators replaced with role locators; test ID setup removed | `a8e198c` |
+| 2 | Case names now start with `T3:`, such as "T3: Email is required" | `384dbad` |
+| 4 | "Add to cart" must be enabled before it's clicked | `3a3afbf` |
+
+- **Locators (#1):** the only CSS locator left is `a.btn-danger`, the red remove button, with its one-line explanation. The three "proceed" helpers are now a single `proceedToCheckout()`.
+- **Sold-out check (#4):** I simulated a sold-out product in a scratch copy. The test failed with "expected to be enabled" after about 19 seconds, instead of a generic timeout after about 35.
+
+#### Full-suite runs on Java 17
+
+| Time | Code | Order | Result |
+|---|---|---|---|
+| 7:58 | #3 | Default | 4 T3 cases failed at "Add to cart" just before the reset, most likely sold out |
+| 8:02 | #3 | Default | 6 passed |
+| 8:03 | #3 and #1 | Default | 6 passed |
+| 8:05 | #3 and #1 | T1, T2, T3 | 6 passed |
+| 8:08 | All four | Default | 2 T3 cases failed because the home page didn't load properly |
+| 8:10 | All four | T1, T2, T3 | 6 passed |
+| 8:13 | All four | Default | 6 passed |
+
+**The site can still make a run fail.** The 8:08 failures came after the longer timeout was in place, so the timeout doesn't cover every slowdown.
+
+#### Left for you
+1. **Check the locators in DevTools**, since the video needs to show some of them. They're now based on roles and names, which you can see in the Accessibility pane.
+2. **Record the video** 3–10 minutes after the hour, and allow time for a retake.
+3. **Add any other AI chats** to `ai-log`. Ask me to check them for personal details first.
+4. **Build the ZIP last.** This also adds our latest messages to the AI log:
+
+```bash
+cd ~/Documents/Final422 && ./package-submission.sh /path/to/your-video.mp4
+```
+
+The AI log on GitHub still stops before this morning's audit. The ZIP will have the full version.
+
+---
+
+## Step 62
+
+### Prompt (Dec 15, 2026, 10:02:10 AM PST)
+
+Read through the project requirements and audit the codebase against these.  specifications.md might have missed something and we need to ensure that everything (all requirements) are complete: 
+
+Objective
+The system under test is the Practice Software Testing Toolshop, a public demo web shop for tools at https://practicesoftwaretesting.com Links to an external site.. Shoppers browse products, fill a cart, and check out in four steps: Cart, Sign in (or continue as a guest), Billing Address, and Payment.
+
+Your task is to write Playwright for Java system tests for three use case threads of this site, in the same style as Homework 3.
+Automate the three threads with Playwright for Java and JUnit 5, all in one test class.
+Use a parameterized test for the thread that checks rejected input.
+Compute every expected money amount from the prices shown on the page; never type in a price.
+Check out as a guest only; do not use the site's demo accounts.
+Record a video of about 5 minutes walking through one of your tests.
+Use AI (artificial intelligence) as a step-by-step partner, not a one-shot code generator, and submit your prompts.
+1
+File Upload
+40 points
+
+Getting Started
+There is no starter project. Your tests run against the live site at https://practicesoftwaretesting.com Links to an external site., so nothing else needs to be installed.
+
+Set up the project. Reuse your Homework 3 project with a new test class, or start a new Maven project with Java 17, Playwright 1.55.0 and JUnit 5.10.2. Do not change the library versions.
+Walk through every thread by hand first. Open the site in Chrome and follow each thread below with the mouse and keyboard before you automate it. Keep Chrome DevTools open: the Elements panel shows each element and its text, and the Accessibility pane shows its role and accessible name. This is where your locators come from.
+Pages of the Toolshop used in this take-home
+Page	What it does
+Home (product list)	Shows products page by page, with a Search box on the left.
+Product page	Shows one product with its price, a quantity with Increase and Decrease buttons, and an Add to cart button.
+Checkout step 1: Cart	Reached with the cart icon at the top right, which also shows how many items are in the cart. Lists each item with quantity, price and line total, then the cart total.
+Checkout step 2: Sign in	Has two tabs, Sign in and Continue as Guest. Use Continue as Guest.
+Checkout step 3: Billing Address	Country, postal code and house number; the site fills in street, city and state from the postal code.
+Checkout step 4: Payment	Payment method and its details, and a Check payment button.
+Do not log in with the site's demo accounts. Everyone in the class shares them, and failed logins can lock them for everyone. Every thread that checks out does so as a guest.
+
+Use Case Threads
+Each thread names the products and values to use. Open a product by searching for its full name and clicking its name in the results. After each Add to cart, you will see "Product added to shopping cart."; wait for it before you move on. In every thread, read prices from the page; the expected amounts are calculated in your test from those prices.
+
+T1: Guest checks out two products with cash on delivery
+Open Adjustable Wrench, set the quantity to 2 with the Increase quantity button, and add it to the cart.
+Open Safety Goggles and add 1 to the cart. You will see the cart icon show 3.
+Open the cart. Check that each line total equals its price times its quantity, and that the cart total equals the sum of the line totals.
+Proceed to checkout. On the Continue as Guest tab, enter an email address, a first name and a last name (each name at least 2 characters), and click the Continue as Guest button below the fields. You will see "Continuing as guest" with the name and email you entered. Proceed to checkout.
+On Billing Address, choose the country United States of America (the), enter postal code 99163 and any house number. Wait until the site has filled in street, city and state; do not type them yourself. The street, city and state the site fills in are made up and will not match the real address for that postal code; this is expected, so leave them as they are. Proceed to checkout.
+On Payment, choose Cash on Delivery and click Check payment. Check that the page shows "Payment was successful".
+T2: Changing and removing a cart item
+Add 1 Sledgehammer to the cart and open the cart.
+Change the quantity in the cart to 3 and move out of the field (press Tab). You will see "Product quantity updated."
+Check that the line total is 3 times the price and that the cart total equals the line total. The cart total updates a moment after the message appears, so wait until it shows the new amount before you read it.
+Remove the item with the red button on its row. Check that the page shows "The cart is empty. Nothing to display."
+T3: Invalid guest details are rejected (parameterized)
+Add 1 Combination Pliers to the cart, open the cart and proceed to checkout. On the Continue as Guest tab, fill in the three fields and click the Continue as Guest button below the fields. Each case below leaves one value empty or invalid; the others are valid (each name at least 2 characters). For each case, check that the error message is shown and that checkout does not continue (no "Continuing as guest" message). Hint: in @CsvSource, '' passes an empty string.
+
+T3 cases
+Invalid value	Error message
+Empty email	Email is required
+Email jane.doe.example.com (no @)	Email format is invalid
+Empty first name	First name is required
+Empty last name	Last name is required
+Requirements
+1. Locators
+Use role, label, placeholder and text locators first (getByRole, getByLabel, getByPlaceholder, getByText).
+Use a CSS locator only when the element has no role, label, placeholder or text, and add a one-line comment saying why.
+Clean up anything you record with codegen; recorded code is a starting point, not an answer.
+2. Assertions
+Use Playwright's assertThat for what is on the page (visible, has text, has value).
+Use JUnit assertions for values you read from the page and calculate (prices, line totals, cart totals).
+Every expected money amount is computed from prices read from the page, never typed in as a constant.
+Every test ends with at least one assertion.
+3. Independent tests
+Create a new BrowserContext for every test, so every test starts with an empty cart.
+No Thread.sleep. Wait with Playwright assertions and auto-waiting instead.
+Every test must pass when run alone and in any order.
+4. Test design
+One .java test class for all three threads.
+T3 is a @ParameterizedTest with @CsvSource, one row per case.
+Every test has a @DisplayName that starts with its thread ID (for example "T2: ...") and a descriptive camelCase method name.
+Put repeated steps (open a product, add to cart, check out as a guest, fill the address) in helper methods.
+5. AI Use and Prompt Log
+AI is allowed for the whole take-home, but do not one-shot it. Submit your complete conversations, every prompt in order, in a folder named ai-log.
+
+How to get the most out of AI here
+
+Do not paste this whole question and ask for all three threads at once. Work iteratively:
+
+Walk through the thread on the site yourself and find the elements in the Elements panel.
+Ask about one step or one locator at a time.
+Type and adapt the answer into your own test, run it, and watch where it fails.
+Use the failure message to pick the next small step.
+A good first prompt looks something like this:
+
+"I am writing Playwright for Java tests with JUnit 5 for https://practicesoftwaretesting.com. Give me an empty test class that creates one Browser for all tests and a new BrowserContext and Page for each test, with no test methods yet."
+Good follow-up prompts stay small:
+
+"Write a helper that searches for a product by its full name and opens its product page. Explain each line."
+"Here is the HTML of one element from the Elements panel. Which Playwright locator would you use for it, and why?"
+"My test fails with this Playwright error. What does it mean?"
+"Show me one @ParameterizedTest with @CsvSource for the first T3 case only. Explain each line."
+What not to do: "Here is my exam. Write all the tests."
+
+A log with one or two giant prompts will not earn full credit. Do not one-shot the take-home.
+
+How to submit your AI conversations
+
+Prompt log format by type of AI tool
+If you used	Submit
+AI integrated into IntelliJ	Numbered screenshots (01.png, 02.png, ...) of the whole conversation, zipped into ai-log/intellij-screenshots.zip, or the conversation exported as text.
+Browser-based AI	The whole conversation exported or copied into a text or Markdown file, such as ai-log/chat-1.md. A share link alone is not enough.
+Several tools or conversations	One file or zip per conversation, numbered in order, such as ai-log/01-browser-chat.md.
+No AI at all	A file ai-log/no-ai.txt saying that you did not use AI.
+Submit the conversations as they happened. Do not edit or remove prompts, including the ones that did not work.
+
+6. Video
+Record a video of about 5 minutes (MP4) walking through one of your tests and showing that you understand it.
+Show at least some of the locators you used in the Chrome DevTools Elements panel.
+End with a run of all your tests.
+The video makes your zip large, so uploading it takes longer than usual. Plan for it within your 24 hours.
+Testing tips (very important)
+Let the site fill in the address. On Billing Address, the site looks up street, city and state as soon as country, postal code and house number are filled, and it can overwrite anything typed there earlier. Fill in country, postal code and house number, then wait until street, city and state have values. The values are made up and will not match the real address for that postal code; this is expected, so leave them as they are.
+
+Some product names carry a badge. On the product page of an eco-rated product (for example Safety Goggles), an ECO badge sits inside the heading with the product name, so the heading reads "Safety Goggles ECO". A locator that expects the heading to be exactly the product name will not find it.
+
+Pop-up messages can cover the cart icon. After Add to cart and other actions, a message pops up at the top right for a few seconds and can sit on top of the cart icon. Wait for it to close before clicking the icon, or open the cart page another way.
+
+Submission Details
+Submit one .zip file containing:
+
+your test class (the .java file) for T1 to T3;
+the ai-log folder;
+your video (MP4).
+Because of the video, the zip is large and the upload takes longer than usual. Start the upload well before your 24 hours end, and make sure it has finished before you leave the page.
+Grading
+Points breakdown
+Criterion	What we look for	Points
+Working submission	The test class compiles and the tests run; one test class with tests for the three threads	10
+T1 Guest checkout	Line totals and cart total checked against prices read from the page; guest checkout through Billing Address completed; payment success message checked; Requirements 1 to 4 followed	10
+T2 Changing and removing a cart item	Line total and cart total checked after the quantity change; empty cart checked after removal; Requirements 1 to 4 followed	5
+T3 Invalid guest details	Parameterized; every case checks its error message and that checkout does not continue; Requirements 1 to 4 followed	5
+AI log	Complete conversations in order showing step-by-step use, or ai-log/no-ai.txt. One-shot pasting costs points here and in the other criteria.	5
+Video	About 5 minutes on one test, locators shown in the Elements panel, final run of all tests	5
+Total		40
+
+### Response (Dec 15, 2026, 10:02:15 AM PST)
+
+I'll compare your pasted text with `specifications.md` word for word, then check the current code and AI log against the full requirements.
+
+### Response (Dec 15, 2026, 10:11:36 AM PST)
+
+**The test code covers every requirement in your pasted text, but the submission isn't complete:** you still need the video and ZIP, and site slowdowns still make some full runs fail. I haven't changed any project files.
+
+#### What `specifications.md` missed
+Only the **Objective** section; everything else matches word for word. Nearly all of it repeats rules found elsewhere in the spec, and the code follows those. The one new requirement is to write the tests **"in the same style as Homework 3"**. I can't check that without seeing your CPTS 422 Homework 3, which a quick search of your folders didn't find.
+
+#### Requirements check
+
+| Area | Status |
+|---|---|
+| T1, T2 and all four T3 cases | ✅ Every step and check is there |
+| Locators | ✅ Role and text locators, plus one explained CSS exception |
+| Assertions and money | ✅ Expected amounts come from page prices, and every test ends with an assertion |
+| Fresh context, no `Thread.sleep` | ✅ |
+| One class, display names, helpers | ✅ |
+| Passes alone | ✅ T1, T2 and T3 each passed alone today |
+| Passes in any order | ⚠️ Passes in both orders, but not on every run |
+| AI log | ⚠️ The GitHub copy is missing the last three prompts; the ZIP script will add them |
+| Homework 3 style | ❓ Not checked |
+| Video and ZIP | ❌ Not made yet |
+
+#### The main code risk: site slowdowns
+One of today's two full runs passed 6 of 6. In the other, 4 of 6 failed: pages didn't load within 30 seconds, or content didn't appear within 15. The same code passed in the next run, so this looks like the site rather than test order. My back-to-back runs may also be contributing, but I can't confirm that.
+
+#### Changes I recommend
+1. **Wait longer for the site:** 60 seconds for page loads and 30 for assertions. Passing runs won't be slower, but this may not prevent every failure.
+2. **Add the Objective section** to `specifications.md`.
+3. **Ignore `.idea/`:** IntelliJ created this folder, and Git could pick it up by accident.
+4. **Refresh the AI log on GitHub.**
+
+#### What I need from you
+1. **Homework 3:** send me the file or its path so I can compare the style.
+2. **Other AI chats:** add any you used to `ai-log`, including any that helped write your prompts.
+3. **Video:** record about 5 minutes on one test. Show locators in the Elements panel and end with a run of all tests. Start 3–10 minutes after the hour, and avoid repeated full runs just before.
+4. **ZIP:** run `./package-submission.sh /path/to/your-video.mp4` last, then upload it.
+
+**Check your deadline:** your first prompt here was at 9:04 PM on December 14. If your 24 hours had started by then, they end by 9:04 PM tonight at the latest.
+
+Two prompts in the AI log have your username or home folder path redacted, although the instructions say not to edit prompts. The log says so at the top. Your instructor can tell you whether that's acceptable.
+
+Do you want me to make changes 1–4, test the new time limits, and push each one to `main` as its own commit?
+
+---
+
+## Step 63
+
+### Prompt (Dec 15, 2026, 10:13:27 AM PST)
+
+Approved, make all four changes and push each separately.  You do not need Homework 3; I can confirm that this matches.  Look at ~/Documents/Final422/ai-log/01-claude-code-chat.md and add the remaining amount (the difference) between this session and that log.  Video will be recorded soon.  ZIP will be last.
+
+### Response (Dec 15, 2026, 10:13:32 AM PST)
+
+Homework 3 style is settled, thanks. I'll start with the two small commits, then test the new time limits. The AI log goes last so it includes as much of this session as possible.
+
+### Response (Dec 15, 2026, 10:15:22 AM PST)
+
+That run passed 6 of 6. I'll run it three more times in mixed orders, since the slowdowns tend to show up in repeated runs.
+
+### Response (Dec 15, 2026, 10:19:44 AM PST)
+
+Four runs in a row passed. I'll push that, then rebuild the AI log and check it for missing prompts and personal details before it goes to the public repo.
