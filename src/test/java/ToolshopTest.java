@@ -91,6 +91,9 @@ class ToolshopTest {
         BigDecimal actualTotal = parseMoney(cartTotal().innerText());
         assertEquals(0, expectedTotal.compareTo(actualTotal),
                 () -> "Cart total: expected " + expectedTotal + " but the summary shows " + actualTotal);
+
+        proceedFromCart();
+        assertThat(guestTab()).isVisible();
     }
 
     // ---- Product search ----
@@ -197,6 +200,17 @@ class ToolshopTest {
     private Locator cartTotal() {
         // Fallback: the summary amount's only accessible name is its changing value.
         return rowWithCell("Total").getByTestId("cart-total");
+    }
+
+    // ---- Checkout ----
+
+    private void proceedFromCart() {
+        // Fallback: every step names its button "Proceed to checkout"; only the test id identifies the step.
+        page.getByTestId("proceed-1").click();
+    }
+
+    private Locator guestTab() {
+        return page.getByRole(AriaRole.TAB, new Page.GetByRoleOptions().setName("Continue as Guest").setExact(true));
     }
 
     // ---- Money ----
