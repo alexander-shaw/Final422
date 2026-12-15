@@ -87,6 +87,10 @@ class ToolshopTest {
         assertThat(rowQuantity(cartRow("Safety Goggles"))).hasValue("1");
         BigDecimal wrenchTotal = assertLineTotal(cartRow("Adjustable Wrench"));
         BigDecimal gogglesTotal = assertLineTotal(cartRow("Safety Goggles"));
+        BigDecimal expectedTotal = wrenchTotal.add(gogglesTotal);
+        BigDecimal actualTotal = parseMoney(cartTotal().innerText());
+        assertEquals(0, expectedTotal.compareTo(actualTotal),
+                () -> "Cart total: expected " + expectedTotal + " but the summary shows " + actualTotal);
     }
 
     // ---- Product search ----
