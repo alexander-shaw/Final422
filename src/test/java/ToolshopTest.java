@@ -162,6 +162,8 @@ class ToolshopTest {
         openGuestForm();
 
         submitGuestDetails(email, firstName, lastName);
+        // Checked first: the form is visible before submission, so only the error shows the site responded.
+        assertThat(guestForm().getByText(expectedError, new Locator.GetByTextOptions().setExact(true))).isVisible();
         assertThat(guestForm()).isVisible();
     }
 
