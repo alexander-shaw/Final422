@@ -211,7 +211,7 @@ class ToolshopTest {
 
     /** Accepts exactly the product name, optionally followed by the ECO badge text. */
     private void assertProductHeading(String productName) {
-        // Playwright runs this as a JavaScript regex, which lacks the Q..E quoting that Pattern.quote emits.
+        // Playwright runs this as a JavaScript regex, which does not support Pattern.quote's output.
         String escapedName = productName.replaceAll("[\\\\^$.|?*+()\\[\\]{}]", "\\\\$0");
         Pattern heading = Pattern.compile("^\\s*" + escapedName + "(\\s+ECO)?\\s*$");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText(heading);
@@ -293,8 +293,13 @@ class ToolshopTest {
     // ---- Checkout ----
 
     private void proceedFromCart() {
-        // Fallback: every step names its button "Proceed to checkout"; only the test id identifies the step.
-        page.getByTestId("proceed-1").click();
+        checkoutButton("proceed-1").click();
+    }
+
+    private Locator checkoutButton(String stepTestId) {
+        // Every step's button has the same role and name, so the test id is needed to pin down the step.
+        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Proceed to checkout").setExact(true))
+                .and(page.getByTestId(stepTestId));
     }
 
     private Locator guestTab() {
@@ -332,8 +337,7 @@ class ToolshopTest {
     }
 
     private void proceedFromGuestConfirmation() {
-        // Fallback: the shared button name does not identify the step.
-        page.getByTestId("proceed-2-guest").click();
+        checkoutButton("proceed-2-guest").click();
     }
 
     private Locator stepHeading(String stepName) {
@@ -360,8 +364,7 @@ class ToolshopTest {
     }
 
     private void proceedFromBilling() {
-        // Fallback: the shared button name does not identify the step.
-        page.getByTestId("proceed-3").click();
+        checkoutButton("proceed-3").click();
     }
 
     private Locator paymentMethod() {
