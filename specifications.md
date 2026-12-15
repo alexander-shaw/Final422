@@ -1,5 +1,20 @@
 # Toolshop Specifications
 
+## Objective
+
+The system under test is the Practice Software Testing Toolshop, a public demo web shop for tools at <https://practicesoftwaretesting.com>. Shoppers browse products, fill a cart, and check out in four steps: Cart, Sign in (or continue as a guest), Billing Address, and Payment.
+
+Your task is to write Playwright for Java system tests for three use case threads of this site, in the same style as Homework 3.
+
+- Automate the three threads with Playwright for Java and JUnit 5, all in one test class.
+- Use a parameterized test for the thread that checks rejected input.
+- Compute every expected money amount from the prices shown on the page; never type in a price.
+- Check out as a guest only; do not use the site's demo accounts.
+- Record a video of about 5 minutes walking through one of your tests.
+- Use AI (artificial intelligence) as a step-by-step partner, not a one-shot code generator, and submit your prompts.
+
+Submission: 1 file upload, 40 points.
+
 ## Getting Started
 
 There is no starter project. Your tests run against the live site at <https://practicesoftwaretesting.com>, so nothing else needs to be installed.
