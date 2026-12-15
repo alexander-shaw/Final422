@@ -7,6 +7,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitUntilState;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -63,6 +64,7 @@ class ToolshopTest {
     private void openProduct(String productName) {
         searchFor(productName);
         resultHeading(productName).click();
+        assertProductHeading(productName);
     }
 
     private void openHome() {
@@ -85,5 +87,15 @@ class ToolshopTest {
         // Fallback: the results container has no role or name, only this completed-search test id.
         return page.getByTestId("search_completed")
                 .getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setName(productName).setExact(true));
+    }
+
+    // ---- Product page ----
+
+    /** Accepts exactly the product name, optionally followed by the ECO badge text. */
+    private void assertProductHeading(String productName) {
+        // Playwright runs this as a JavaScript regex, which lacks the Q..E quoting that Pattern.quote emits.
+        String escapedName = productName.replaceAll("[\\\\^$.|?*+()\\[\\]{}]", "\\\\$0");
+        Pattern heading = Pattern.compile("^\\s*" + escapedName + "(\\s+ECO)?\\s*$");
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText(heading);
     }
 }
