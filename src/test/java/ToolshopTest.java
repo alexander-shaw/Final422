@@ -103,6 +103,9 @@ class ToolshopTest {
         proceedFromGuestConfirmation();
         assertThat(stepHeading("Billing Address")).isVisible();
         fillBillingAddress("United States of America (the)", "99163", "12");
+
+        proceedFromBilling();
+        assertThat(stepHeading("Payment")).isVisible();
     }
 
     // ---- Product search ----
@@ -283,6 +286,11 @@ class ToolshopTest {
 
     private Locator billingField(String label) {
         return page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName(label).setExact(true));
+    }
+
+    private void proceedFromBilling() {
+        // Fallback: the shared button name does not identify the step.
+        page.getByTestId("proceed-3").click();
     }
 
     // ---- Money ----
