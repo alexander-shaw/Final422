@@ -60,6 +60,11 @@ class ToolshopTest {
 
     // ---- Product search ----
 
+    private void openProduct(String productName) {
+        searchFor(productName);
+        resultHeading(productName).click();
+    }
+
     private void openHome() {
         // The load event can stall on this site, so the Search box is the readiness signal.
         page.navigate(HOME_URL, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
