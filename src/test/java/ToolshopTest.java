@@ -8,6 +8,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.SelectOption;
 import com.microsoft.playwright.options.WaitUntilState;
 import java.math.BigDecimal;
 import java.util.regex.Pattern;
@@ -257,6 +258,19 @@ class ToolshopTest {
 
     private Locator stepHeading(String stepName) {
         return page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(stepName).setExact(true));
+    }
+
+    private void fillBillingAddress(String country, String postalCode, String houseNumber) {
+        page.getByRole(AriaRole.COMBOBOX, new Page.GetByRoleOptions().setName("Country").setExact(true))
+                .selectOption(new SelectOption().setLabel(country));
+        billingField("Postal code").fill(postalCode);
+        billingField("House number").fill(houseNumber);
+        // Leaving the field, as a user would, commits the value that the address lookup uses.
+        billingField("House number").press("Tab");
+    }
+
+    private Locator billingField(String label) {
+        return page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName(label).setExact(true));
     }
 
     // ---- Money ----
