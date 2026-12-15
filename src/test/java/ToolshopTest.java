@@ -158,4 +158,9 @@ class ToolshopTest {
         // Fallback: the Total cell's only accessible name is its changing amount.
         return row.getByTestId("line-price");
     }
+
+    private Locator cartTotal() {
+        // Fallback: the summary amount's only accessible name is its changing value.
+        return rowWithCell("Total").getByTestId("cart-total");
+    }
 }
