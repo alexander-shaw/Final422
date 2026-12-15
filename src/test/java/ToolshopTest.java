@@ -25,6 +25,8 @@ class ToolshopTest {
     @BeforeAll
     static void launchBrowser() {
         playwright = Playwright.create();
+        // Toolshop publishes its test ids as data-test; they are used only where no semantic locator fits.
+        playwright.selectors().setTestIdAttribute("data-test");
         browser = playwright.chromium().launch();
     }
 
@@ -70,5 +72,13 @@ class ToolshopTest {
 
     private void searchFor(String productName) {
         searchBox().fill(productName);
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search").setExact(true)).click();
+        assertThat(resultHeading(productName)).isVisible();
+    }
+
+    private Locator resultHeading(String productName) {
+        // Fallback: the results container has no role or name, only this completed-search test id.
+        return page.getByTestId("search_completed")
+                .getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setName(productName).setExact(true));
     }
 }
