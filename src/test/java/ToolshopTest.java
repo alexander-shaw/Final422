@@ -108,6 +108,8 @@ class ToolshopTest {
         assertThat(stepHeading("Payment")).isVisible();
         paymentMethod().selectOption(new SelectOption().setLabel("Cash on Delivery"));
         assertThat(paymentMethod()).hasValue("cash-on-delivery");
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Check payment").setExact(true)).click();
+        assertThat(page.getByText("Payment was successful")).isVisible();
     }
 
     // ---- Product search ----
