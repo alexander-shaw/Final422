@@ -156,7 +156,8 @@ class ToolshopTest {
     @CsvSource({
         "'', Casey, Tester, Email is required",
         "jane.doe.example.com, Casey, Tester, Email format is invalid",
-        "casey.tester@example.com, '', Tester, First name is required"
+        "casey.tester@example.com, '', Tester, First name is required",
+        "casey.tester@example.com, Casey, '', Last name is required"
     })
     void rejectsInvalidGuestDetails(String email, String firstName, String lastName, String expectedError) {
         openProduct("Combination Pliers");
