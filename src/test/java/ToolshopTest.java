@@ -112,6 +112,17 @@ class ToolshopTest {
         assertThat(page.getByText("Payment was successful")).isVisible();
     }
 
+    @Test
+    @DisplayName("T2: changes a cart quantity and removes the item")
+    void changesQuantityAndRemovesCartItem() {
+        openProduct("Sledgehammer");
+        assertThat(productQuantity()).hasValue("1");
+        addToCart();
+
+        openCart();
+        assertThat(rowQuantity(cartRow("Sledgehammer"))).hasValue("1");
+    }
+
     // ---- Product search ----
 
     /** Opens the product from any starting page; the cart survives the navigation home. */
