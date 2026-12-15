@@ -102,6 +102,7 @@ class ToolshopTest {
 
         proceedFromGuestConfirmation();
         assertThat(stepHeading("Billing Address")).isVisible();
+        fillBillingAddress("United States of America (the)", "99163", "12");
     }
 
     // ---- Product search ----
@@ -272,6 +273,12 @@ class ToolshopTest {
         billingField("House number").fill(houseNumber);
         // Leaving the field, as a user would, commits the value that the address lookup uses.
         billingField("House number").press("Tab");
+
+        // The site generates these demo values, so only require that each one is filled in.
+        Pattern nonBlank = Pattern.compile("\\S");
+        assertThat(billingField("Street")).hasValue(nonBlank);
+        assertThat(billingField("City")).hasValue(nonBlank);
+        assertThat(billingField("State")).hasValue(nonBlank);
     }
 
     private Locator billingField(String label) {
