@@ -119,7 +119,10 @@ class ToolshopTest {
         page.navigate(HOME_URL, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
         assertThat(searchBox()).isVisible();
         // Searching before the initial list arrives lets that slower response overwrite the search results.
-        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(5)).first()).isVisible();
+        // Wait for a product link, because other level-5 headings appear before any products do.
+        Locator productHeading = page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(5));
+        assertThat(page.getByRole(AriaRole.LINK)
+                .filter(new Locator.FilterOptions().setHas(productHeading)).first()).isVisible();
     }
 
     private Locator searchBox() {
