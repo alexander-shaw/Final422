@@ -61,7 +61,9 @@ class ToolshopTest {
 
     // ---- Product search ----
 
+    /** Opens the product from any starting page; the cart survives the navigation home. */
     private void openProduct(String productName) {
+        openHome();
         searchFor(productName);
         resultHeading(productName).click();
         assertProductHeading(productName);
