@@ -15,6 +15,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class ToolshopTest {
 
@@ -64,6 +66,16 @@ class ToolshopTest {
         if (context != null) {
             context.close();
         }
+    }
+
+    @Test
+    @DisplayName("T1: guest checks out two products with cash on delivery")
+    void guestChecksOutTwoProductsWithCashOnDelivery() {
+        openProduct("Adjustable Wrench");
+        assertThat(productQuantity()).hasValue("1");
+        increaseQuantity();
+        assertThat(productQuantity()).hasValue("2");
+        addToCart();
     }
 
     // ---- Product search ----
