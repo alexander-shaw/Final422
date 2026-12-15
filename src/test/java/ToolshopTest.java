@@ -98,6 +98,9 @@ class ToolshopTest {
         submitGuestDetails("casey.tester@example.com", "Casey", "Tester");
         assertThat(guestConfirmation())
                 .hasText("Continuing as guest: Casey Tester (casey.tester@example.com)");
+
+        proceedFromGuestConfirmation();
+        assertThat(stepHeading("Billing Address")).isVisible();
     }
 
     // ---- Product search ----
@@ -245,6 +248,15 @@ class ToolshopTest {
     private Locator guestConfirmation() {
         return page.getByRole(AriaRole.PARAGRAPH)
                 .filter(new Locator.FilterOptions().setHasText("Continuing as guest"));
+    }
+
+    private void proceedFromGuestConfirmation() {
+        // Fallback: the shared button name does not identify the step.
+        page.getByTestId("proceed-2-guest").click();
+    }
+
+    private Locator stepHeading(String stepName) {
+        return page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(stepName).setExact(true));
     }
 
     // ---- Money ----
