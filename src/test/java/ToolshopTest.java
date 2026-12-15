@@ -106,6 +106,8 @@ class ToolshopTest {
 
         proceedFromBilling();
         assertThat(stepHeading("Payment")).isVisible();
+        paymentMethod().selectOption(new SelectOption().setLabel("Cash on Delivery"));
+        assertThat(paymentMethod()).hasValue("cash-on-delivery");
     }
 
     // ---- Product search ----
@@ -291,6 +293,11 @@ class ToolshopTest {
     private void proceedFromBilling() {
         // Fallback: the shared button name does not identify the step.
         page.getByTestId("proceed-3").click();
+    }
+
+    private Locator paymentMethod() {
+        return page.getByRole(AriaRole.COMBOBOX,
+                new Page.GetByRoleOptions().setName("Payment Method").setExact(true));
     }
 
     // ---- Money ----
