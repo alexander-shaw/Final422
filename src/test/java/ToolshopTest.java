@@ -100,4 +100,13 @@ class ToolshopTest {
         Pattern heading = Pattern.compile("^\\s*" + escapedName + "(\\s+ECO)?\\s*$");
         assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(1))).hasText(heading);
     }
+
+    private Locator productQuantity() {
+        return page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Quantity").setExact(true));
+    }
+
+    private void increaseQuantity() {
+        page.getByRole(AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Increase quantity").setExact(true)).click();
+    }
 }
