@@ -11,8 +11,6 @@ OUT="${2:-$ROOT/Final422-submission.zip}"
 TEST="$ROOT/src/test/java/ToolshopTest.java"
 LOGS="$ROOT/ai-log"
 LOG="$LOGS/01-claude-code-chat.md"
-SESSION="00a129a6-a192-4f15-9c1e-573e00054f8f"
-TRANSCRIPTS="${TRANSCRIPTS:-$HOME/.claude/projects/$(echo "$ROOT" | tr '/' '-')}"
 
 [ -n "$VIDEO" ] || fail "give the MP4 path: ./package-submission.sh /path/to/video.mp4"
 [ -s "$VIDEO" ] || fail "video not found or empty: $VIDEO"
@@ -22,10 +20,7 @@ case "$VIDEO" in *.mp4|*.MP4) ;; *) fail "not an .mp4 file: $VIDEO" ;; esac
 for message in "Email is required" "Email format is invalid" "First name is required" "Last name is required"; do
   grep -qF "$message" "$TEST" || fail "T3 has no case for: $message"
 done
-[ -s "$TRANSCRIPTS/$SESSION.jsonl" ] || fail "missing transcript: $TRANSCRIPTS/$SESSION.jsonl"
-
-# Rebuild the cleaned log so it includes everything up to this run.
-python3 "$ROOT/build-ai-log.py" "$TRANSCRIPTS/$SESSION.jsonl" "$LOG"
+[ -s "$LOG" ] || fail "missing $LOG"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
