@@ -125,6 +125,8 @@ class ToolshopTest {
         rowQuantity(cartRow("Sledgehammer")).fill("3");
         // The cart saves the new quantity when the field loses focus.
         rowQuantity(cartRow("Sledgehammer")).press("Tab");
+        assertThat(toast("Product quantity updated.")).isVisible();
+        assertThat(rowQuantity(cartRow("Sledgehammer"))).hasValue("3");
     }
 
     // ---- Product search ----
@@ -189,7 +191,11 @@ class ToolshopTest {
     }
 
     private Locator addedToast() {
-        return page.getByRole(AriaRole.ALERT, new Page.GetByRoleOptions().setName(ADDED_MESSAGE).setExact(true));
+        return toast(ADDED_MESSAGE);
+    }
+
+    private Locator toast(String message) {
+        return page.getByRole(AriaRole.ALERT, new Page.GetByRoleOptions().setName(message).setExact(true));
     }
 
     // ---- Cart ----
