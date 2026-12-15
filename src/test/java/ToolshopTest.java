@@ -152,7 +152,8 @@ class ToolshopTest {
     @ParameterizedTest(name = "{3}")
     @DisplayName("T3: rejects invalid guest details")
     @CsvSource({
-        "'', Casey, Tester, Email is required"
+        "'', Casey, Tester, Email is required",
+        "jane.doe.example.com, Casey, Tester, Email format is invalid"
     })
     void rejectsInvalidGuestDetails(String email, String firstName, String lastName, String expectedError) {
         openProduct("Combination Pliers");
