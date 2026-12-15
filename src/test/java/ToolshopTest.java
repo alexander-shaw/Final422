@@ -16,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 class ToolshopTest {
 
     private static final String HOME_URL = "https://practicesoftwaretesting.com";
+    private static final String ADDED_MESSAGE = "Product added to shopping cart.";
 
     private static Playwright playwright;
     private static Browser browser;
@@ -108,5 +109,14 @@ class ToolshopTest {
     private void increaseQuantity() {
         page.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Increase quantity").setExact(true)).click();
+    }
+
+    private void addToCart() {
+        page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add to cart").setExact(true)).click();
+        assertThat(addedToast()).isVisible();
+    }
+
+    private Locator addedToast() {
+        return page.getByRole(AriaRole.ALERT, new Page.GetByRoleOptions().setName(ADDED_MESSAGE).setExact(true));
     }
 }
