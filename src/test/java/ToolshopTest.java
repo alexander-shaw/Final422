@@ -19,6 +19,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ToolshopTest {
 
@@ -145,6 +147,22 @@ class ToolshopTest {
         removeButton(cartRow("Sledgehammer")).click();
         assertThat(page.getByText("The cart is empty. Nothing to display.",
                 new Page.GetByTextOptions().setExact(true))).isVisible();
+    }
+
+    @ParameterizedTest(name = "{3}")
+    @DisplayName("T3: rejects invalid guest details")
+    @CsvSource({
+        "'', Casey, Tester, Email is required"
+    })
+    void rejectsInvalidGuestDetails(String email, String firstName, String lastName, String expectedError) {
+        openProduct("Combination Pliers");
+        addToCart();
+        openCart();
+        proceedFromCart();
+        openGuestForm();
+
+        submitGuestDetails(email, firstName, lastName);
+        assertThat(guestForm()).isVisible();
     }
 
     // ---- Product search ----
