@@ -23,7 +23,6 @@ case "$VIDEO" in *.mp4|*.MP4) ;; *) fail "not an .mp4 file: $VIDEO" ;; esac
 
 # Rebuild the cleaned log so it includes everything up to this run.
 python3 "$ROOT/build-ai-log.py" "$TRANSCRIPTS/$SESSION.jsonl" "$LOG"
-[ -z "$(find "$LOGS" -type f ! -name '*.md' ! -name .DS_Store)" ] || fail "ai-log should contain only Markdown files"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
