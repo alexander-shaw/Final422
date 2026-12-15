@@ -141,6 +141,10 @@ class ToolshopTest {
                 () -> "Line total: expected " + expectedLine + " but the row shows " + displayedLine);
         assertEquals(0, displayedLine.compareTo(displayedTotal),
                 () -> "Cart total: expected " + displayedLine + " but the summary shows " + displayedTotal);
+
+        removeButton(cartRow("Sledgehammer")).click();
+        assertThat(page.getByText("The cart is empty. Nothing to display.",
+                new Page.GetByTextOptions().setExact(true))).isVisible();
     }
 
     // ---- Product search ----
@@ -251,6 +255,11 @@ class ToolshopTest {
     private Locator rowLineTotal(Locator row) {
         // Fallback: the Total cell's only accessible name is its changing amount.
         return row.getByTestId("line-price");
+    }
+
+    private Locator removeButton(Locator row) {
+        // CSS fallback: the red control is an icon link with no role, name or test id.
+        return row.locator("a.btn-danger");
     }
 
     private Locator cartTotal() {
