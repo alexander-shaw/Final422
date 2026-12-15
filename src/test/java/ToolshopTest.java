@@ -76,6 +76,11 @@ class ToolshopTest {
         increaseQuantity();
         assertThat(productQuantity()).hasValue("2");
         addToCart();
+
+        openProduct("Safety Goggles");
+        assertThat(productQuantity()).hasValue("1");
+        addToCart();
+        assertThat(cartLink()).hasText("3");
     }
 
     // ---- Product search ----
@@ -140,9 +145,14 @@ class ToolshopTest {
 
     // ---- Cart ----
 
+    /** The navigation link to the cart; its only text is the item-count badge. */
+    private Locator cartLink() {
+        return page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("cart").setExact(true));
+    }
+
     private void openCart() {
         assertThat(addedToast()).isHidden(new LocatorAssertions.IsHiddenOptions().setTimeout(TOAST_TIMEOUT_MS));
-        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("cart").setExact(true)).click();
+        cartLink().click();
         assertThat(cartTable()).isVisible();
     }
 
