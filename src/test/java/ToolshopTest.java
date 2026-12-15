@@ -132,6 +132,8 @@ class ToolshopTest {
         BigDecimal unitPrice = parseMoney(rowUnitPrice(cartRow("Sledgehammer")).innerText());
         BigDecimal expectedLine = unitPrice.multiply(new BigDecimal("3"));
         assertThat(rowLineTotal(cartRow("Sledgehammer"))).hasText(formatMoney(expectedLine));
+        // The summary updates later than the line total, so it needs its own wait.
+        assertThat(cartTotal()).hasText(formatMoney(expectedLine));
     }
 
     // ---- Product search ----
