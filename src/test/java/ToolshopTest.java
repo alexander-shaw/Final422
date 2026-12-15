@@ -6,7 +6,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
-import com.microsoft.playwright.assertions.LocatorAssertions;
+import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
 import com.microsoft.playwright.options.WaitUntilState;
@@ -26,8 +26,8 @@ class ToolshopTest {
 
     private static final String HOME_URL = "https://practicesoftwaretesting.com";
     private static final String ADDED_MESSAGE = "Product added to shopping cart.";
-    // The add toast stays up for just over 5 seconds, longer than the default assertion timeout.
-    private static final double TOAST_TIMEOUT_MS = 15_000;
+    // The live site can respond slowly, and its add toast outlasts Playwright's 5-second default.
+    private static final double ASSERTION_TIMEOUT_MS = 15_000;
     private static final Pattern MONEY = Pattern.compile("\\$(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d{2})");
 
     private static Playwright playwright;
@@ -38,6 +38,7 @@ class ToolshopTest {
 
     @BeforeAll
     static void launchBrowser() {
+        PlaywrightAssertions.setDefaultAssertionTimeout(ASSERTION_TIMEOUT_MS);
         playwright = Playwright.create();
         // Toolshop publishes its test ids as data-test; they are used only where no semantic locator fits.
         playwright.selectors().setTestIdAttribute("data-test");
@@ -251,7 +252,7 @@ class ToolshopTest {
     }
 
     private void openCart() {
-        assertThat(addedToast()).isHidden(new LocatorAssertions.IsHiddenOptions().setTimeout(TOAST_TIMEOUT_MS));
+        assertThat(addedToast()).isHidden();
         cartLink().click();
         assertThat(cartTable()).isVisible();
     }
