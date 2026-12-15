@@ -4,9 +4,9 @@ This is the Claude Code working conversation in order, generated from the sessio
 
 Tool commands, their raw output and automated notifications are left out. The transcript did not save some of the assistant's short progress notes, so those are missing; the longer responses describe the results, including failed attempts.
 
-**Prompts:** 63  
+**Prompts:** 65  
 **Started:** Dec 14, 2026, 09:04:18 PM PST  
-**Last entry:** Dec 15, 2026, 10:19:44 AM PST
+**Last entry:** Dec 15, 2026, 02:49:28 PM PST
 
 ---
 
@@ -1681,3 +1681,69 @@ That run passed 6 of 6. I'll run it three more times in mixed orders, since the 
 ### Response (Dec 15, 2026, 10:19:44 AM PST)
 
 Four runs in a row passed. I'll push that, then rebuild the AI log and check it for missing prompts and personal details before it goes to the public repo.
+
+### Response (Dec 15, 2026, 10:19:56 AM PST)
+
+The rebuilt log only adds to the old one. All 63 prompts are there in their original wording apart from the marked redactions, and I found no personal details. Pushing it now.
+
+### Response (Dec 15, 2026, 10:20:09 AM PST)
+
+**All four changes are pushed to `main`, each as its own commit. Apart from adding any other AI chats, only the video, ZIP and upload are left.** The full suite passed four times in a row with the new time limits.
+
+| Change | Commit |
+|---|---|
+| Longer waits: 60 seconds for page loads, 30 for assertions | `c5560c0` |
+| Objective section added to `specifications.md` | `965c67a` |
+| `.idea/` ignored by Git | `658cad5` |
+| AI log brought up to date | `636df83` |
+
+- **Tests:** I ran the suite back to back on Java 17 from 10:13 to 10:19: twice in the default order, once as T1, T2, T3, and once in random order. All 6 cases passed every time, in under 90 seconds per run. I didn't see a slowdown in that window, so the longer waits haven't been tested against one.
+- **Sold-out products:** the test still gives the clear "expected to be enabled" message, but now takes about 30 seconds to fail instead of 15.
+- **AI log:** it went from 59 to 63 prompts, with the missing replies added too. Every prompt matches this session except for your GitHub username and home folder path, which are redacted in three of them. I checked for personal details before pushing and found none.
+
+The log can't include this message or anything after it yet. The ZIP script adds the rest automatically.
+
+#### What's left
+1. **Other AI chats:** if you used any, add them to `ai-log` before making the ZIP. Ask me to check them for personal details first.
+2. **Video:** start 3–10 minutes after the hour, when Combination Pliers is most likely to be in stock. Allow about 90 seconds at the end for the full test run.
+3. **ZIP:** once the video is saved, run this and then upload the file it creates, `Final422-submission.zip`:
+
+```bash
+cd ~/Documents/Final422 && ./package-submission.sh /path/to/your-video.mp4
+```
+
+---
+
+## Step 64
+
+### Prompt (Dec 15, 2026, 02:41:55 PM PST)
+
+what is the video supposed to be named?
+
+### Response (Dec 15, 2026, 02:41:58 PM PST)
+
+The assignment doesn't give a name. It only says the video must be an MP4, so any name ending in `.mp4` works. I'd use something simple like `toolshop-video.mp4`.
+
+The ZIP script keeps whatever name you choose. If you save the video to your Desktop, for example:
+
+```bash
+cd ~/Documents/Final422 && ./package-submission.sh ~/Desktop/toolshop-video.mp4
+```
+
+Mac screen recordings usually save as `.mov`, which the script will reject. Renaming the file won't convert it, so if yours is a `.mov`, run this first:
+
+```bash
+avconvert --source ~/Desktop/your-recording.mov --output ~/Desktop/toolshop-video.mp4 --preset Preset1920x1080
+```
+
+---
+
+## Step 65
+
+### Prompt (Dec 15, 2026, 02:49:19 PM PST)
+
+delete this file -- ~/Documents/Final422/build-ai-log.py -- it shouldn't be in the final submission, or if it should, move it to ai0log
+
+### Response (Dec 15, 2026, 02:49:28 PM PST)
+
+It doesn't belong in the submission, and the ZIP already leaves it out, so I'll delete it. `package-submission.sh` calls it, though, so I'll remove that step too or the ZIP build would fail. First I'll use it once more to update the log.
