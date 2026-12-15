@@ -134,6 +134,13 @@ class ToolshopTest {
         assertThat(rowLineTotal(cartRow("Sledgehammer"))).hasText(formatMoney(expectedLine));
         // The summary updates later than the line total, so it needs its own wait.
         assertThat(cartTotal()).hasText(formatMoney(expectedLine));
+
+        BigDecimal displayedLine = parseMoney(rowLineTotal(cartRow("Sledgehammer")).innerText());
+        BigDecimal displayedTotal = parseMoney(cartTotal().innerText());
+        assertEquals(0, expectedLine.compareTo(displayedLine),
+                () -> "Line total: expected " + expectedLine + " but the row shows " + displayedLine);
+        assertEquals(0, displayedLine.compareTo(displayedTotal),
+                () -> "Cart total: expected " + displayedLine + " but the summary shows " + displayedTotal);
     }
 
     // ---- Product search ----
