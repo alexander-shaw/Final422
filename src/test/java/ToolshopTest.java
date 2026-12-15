@@ -5,6 +5,7 @@ import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitUntilState;
 import java.util.regex.Pattern;
@@ -17,6 +18,8 @@ class ToolshopTest {
 
     private static final String HOME_URL = "https://practicesoftwaretesting.com";
     private static final String ADDED_MESSAGE = "Product added to shopping cart.";
+    // The add toast stays up for just over 5 seconds, longer than the default assertion timeout.
+    private static final double TOAST_TIMEOUT_MS = 15_000;
 
     private static Playwright playwright;
     private static Browser browser;
@@ -118,5 +121,18 @@ class ToolshopTest {
 
     private Locator addedToast() {
         return page.getByRole(AriaRole.ALERT, new Page.GetByRoleOptions().setName(ADDED_MESSAGE).setExact(true));
+    }
+
+    // ---- Cart ----
+
+    private void openCart() {
+        assertThat(addedToast()).isHidden(new LocatorAssertions.IsHiddenOptions().setTimeout(TOAST_TIMEOUT_MS));
+        page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("cart").setExact(true)).click();
+        assertThat(cartTable()).isVisible();
+    }
+
+    private Locator cartTable() {
+        return page.getByRole(AriaRole.TABLE).filter(new Locator.FilterOptions().setHas(
+                page.getByRole(AriaRole.COLUMNHEADER, new Page.GetByRoleOptions().setName("Item").setExact(true))));
     }
 }
