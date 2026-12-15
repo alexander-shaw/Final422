@@ -144,4 +144,18 @@ class ToolshopTest {
         return cartTable().getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHas(
                 page.getByRole(AriaRole.CELL, new Page.GetByRoleOptions().setName(cellName).setExact(true))));
     }
+
+    private Locator rowQuantity(Locator row) {
+        return row.getByRole(AriaRole.SPINBUTTON);
+    }
+
+    private Locator rowUnitPrice(Locator row) {
+        // Fallback: the Price cell's only accessible name is its changing amount.
+        return row.getByTestId("product-price");
+    }
+
+    private Locator rowLineTotal(Locator row) {
+        // Fallback: the Total cell's only accessible name is its changing amount.
+        return row.getByTestId("line-price");
+    }
 }
