@@ -95,6 +95,7 @@ class ToolshopTest {
         proceedFromCart();
         assertThat(guestTab()).isVisible();
         openGuestForm();
+        submitGuestDetails("casey.tester@example.com", "Casey", "Tester");
     }
 
     // ---- Product search ----
@@ -223,6 +224,20 @@ class ToolshopTest {
     private Locator guestForm() {
         return page.getByRole(AriaRole.TABPANEL).filter(new Locator.FilterOptions().setHas(page.getByRole(
                 AriaRole.HEADING, new Page.GetByRoleOptions().setName("Continue as Guest").setExact(true))));
+    }
+
+    /** Fills and submits the guest form without judging the outcome, so invalid input can use it too. */
+    private void submitGuestDetails(String email, String firstName, String lastName) {
+        guestField("Email address *").fill(email);
+        guestField("First name *").fill(firstName);
+        guestField("Last name *").fill(lastName);
+        guestForm().getByRole(AriaRole.BUTTON,
+                new Locator.GetByRoleOptions().setName("Continue as Guest").setExact(true)).click();
+    }
+
+    private Locator guestField(String label) {
+        return guestForm().getByRole(AriaRole.TEXTBOX,
+                new Locator.GetByRoleOptions().setName(label).setExact(true));
     }
 
     // ---- Money ----
