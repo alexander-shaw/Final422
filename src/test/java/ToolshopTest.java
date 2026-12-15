@@ -11,6 +11,7 @@ import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.SelectOption;
 import com.microsoft.playwright.options.WaitUntilState;
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -127,6 +128,10 @@ class ToolshopTest {
         rowQuantity(cartRow("Sledgehammer")).press("Tab");
         assertThat(toast("Product quantity updated.")).isVisible();
         assertThat(rowQuantity(cartRow("Sledgehammer"))).hasValue("3");
+
+        BigDecimal unitPrice = parseMoney(rowUnitPrice(cartRow("Sledgehammer")).innerText());
+        BigDecimal expectedLine = unitPrice.multiply(new BigDecimal("3"));
+        assertThat(rowLineTotal(cartRow("Sledgehammer"))).hasText(formatMoney(expectedLine));
     }
 
     // ---- Product search ----
@@ -333,6 +338,11 @@ class ToolshopTest {
                     "Expected a dollar amount like $20.33 or $1,234.56 but the page showed: \"" + displayed + "\"");
         }
         return new BigDecimal(text.substring(1).replace(",", ""));
+    }
+
+    /** Formats an amount the way the cart displays it, such as "$53.25" or "$1,757.25". */
+    private static String formatMoney(BigDecimal amount) {
+        return String.format(Locale.US, "$%,.2f", amount);
     }
 
     /** Checks unit price x quantity against the displayed line total and returns the computed amount. */
