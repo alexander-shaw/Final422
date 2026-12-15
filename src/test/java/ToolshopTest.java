@@ -150,7 +150,7 @@ class ToolshopTest {
                 new Page.GetByTextOptions().setExact(true))).isVisible();
     }
 
-    @ParameterizedTest(name = "{3}")
+    @ParameterizedTest(name = "T3: {3}")
     @DisplayName("T3: rejects invalid guest details")
     @CsvSource({
         "'', Casey, Tester, Email is required",
