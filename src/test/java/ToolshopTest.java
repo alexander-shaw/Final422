@@ -81,6 +81,12 @@ class ToolshopTest {
         assertThat(productQuantity()).hasValue("1");
         addToCart();
         assertThat(cartLink()).hasText("3");
+
+        openCart();
+        assertThat(rowQuantity(cartRow("Adjustable Wrench"))).hasValue("2");
+        assertThat(rowQuantity(cartRow("Safety Goggles"))).hasValue("1");
+        BigDecimal wrenchTotal = assertLineTotal(cartRow("Adjustable Wrench"));
+        BigDecimal gogglesTotal = assertLineTotal(cartRow("Safety Goggles"));
     }
 
     // ---- Product search ----
