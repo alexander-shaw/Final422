@@ -1,0 +1,11 @@
+# Maven output
+target/
+
+# macOS
+.DS_Store
+
+# Submission artifacts kept out of Git
+*.mp4
+*.mov
+*.zip
+/chat-exports/
