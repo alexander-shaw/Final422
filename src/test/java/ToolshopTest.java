@@ -121,6 +121,10 @@ class ToolshopTest {
 
         openCart();
         assertThat(rowQuantity(cartRow("Sledgehammer"))).hasValue("1");
+
+        rowQuantity(cartRow("Sledgehammer")).fill("3");
+        // The cart saves the new quantity when the field loses focus.
+        rowQuantity(cartRow("Sledgehammer")).press("Tab");
     }
 
     // ---- Product search ----
