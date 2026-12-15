@@ -94,6 +94,7 @@ class ToolshopTest {
 
         proceedFromCart();
         assertThat(guestTab()).isVisible();
+        openGuestForm();
     }
 
     // ---- Product search ----
@@ -211,6 +212,17 @@ class ToolshopTest {
 
     private Locator guestTab() {
         return page.getByRole(AriaRole.TAB, new Page.GetByRoleOptions().setName("Continue as Guest").setExact(true));
+    }
+
+    private void openGuestForm() {
+        guestTab().click();
+        assertThat(guestForm()).isVisible();
+    }
+
+    /** The guest tab's panel; the tab and the submit button share a name, so form actions are scoped here. */
+    private Locator guestForm() {
+        return page.getByRole(AriaRole.TABPANEL).filter(new Locator.FilterOptions().setHas(page.getByRole(
+                AriaRole.HEADING, new Page.GetByRoleOptions().setName("Continue as Guest").setExact(true))));
     }
 
     // ---- Money ----
