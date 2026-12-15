@@ -92,6 +92,8 @@ class ToolshopTest {
         BigDecimal wrenchTotal = assertLineTotal(cartRow("Adjustable Wrench"));
         BigDecimal gogglesTotal = assertLineTotal(cartRow("Safety Goggles"));
         BigDecimal expectedTotal = wrenchTotal.add(gogglesTotal);
+        // The summary can update after the rows do, so wait for it before reading it once.
+        assertThat(cartTotal()).hasText(formatMoney(expectedTotal));
         BigDecimal actualTotal = parseMoney(cartTotal().innerText());
         assertEquals(0, expectedTotal.compareTo(actualTotal),
                 () -> "Cart total: expected " + expectedTotal + " but the summary shows " + actualTotal);
@@ -158,6 +160,7 @@ class ToolshopTest {
     })
     void rejectsInvalidGuestDetails(String email, String firstName, String lastName, String expectedError) {
         openProduct("Combination Pliers");
+        assertThat(productQuantity()).hasValue("1");
         addToCart();
         openCart();
         proceedFromCart();
