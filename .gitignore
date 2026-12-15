@@ -8,3 +8,6 @@ target/
 *.mp4
 *.mov
 *.zip
+
+# IntelliJ project files
+.idea/
