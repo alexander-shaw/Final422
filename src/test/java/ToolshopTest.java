@@ -8,6 +8,7 @@ import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.WaitUntilState;
+import java.math.BigDecimal;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -20,6 +21,7 @@ class ToolshopTest {
     private static final String ADDED_MESSAGE = "Product added to shopping cart.";
     // The add toast stays up for just over 5 seconds, longer than the default assertion timeout.
     private static final double TOAST_TIMEOUT_MS = 15_000;
+    private static final Pattern MONEY = Pattern.compile("\\$(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d{2})");
 
     private static Playwright playwright;
     private static Browser browser;
@@ -162,5 +164,17 @@ class ToolshopTest {
     private Locator cartTotal() {
         // Fallback: the summary amount's only accessible name is its changing value.
         return rowWithCell("Total").getByTestId("cart-total");
+    }
+
+    // ---- Money ----
+
+    /** Parses displayed amounts such as "$20.33", allowing surrounding whitespace and comma grouping. */
+    private static BigDecimal parseMoney(String displayed) {
+        String text = displayed == null ? "" : displayed.replace('\u00a0', ' ').strip();
+        if (!MONEY.matcher(text).matches()) {
+            throw new IllegalArgumentException(
+                    "Expected a dollar amount like $20.33 or $1,234.56 but the page showed: \"" + displayed + "\"");
+        }
+        return new BigDecimal(text.substring(1).replace(",", ""));
     }
 }
