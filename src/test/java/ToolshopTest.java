@@ -96,6 +96,8 @@ class ToolshopTest {
         assertThat(guestTab()).isVisible();
         openGuestForm();
         submitGuestDetails("casey.tester@example.com", "Casey", "Tester");
+        assertThat(guestConfirmation())
+                .hasText("Continuing as guest: Casey Tester (casey.tester@example.com)");
     }
 
     // ---- Product search ----
@@ -238,6 +240,11 @@ class ToolshopTest {
     private Locator guestField(String label) {
         return guestForm().getByRole(AriaRole.TEXTBOX,
                 new Locator.GetByRoleOptions().setName(label).setExact(true));
+    }
+
+    private Locator guestConfirmation() {
+        return page.getByRole(AriaRole.PARAGRAPH)
+                .filter(new Locator.FilterOptions().setHasText("Continuing as guest"));
     }
 
     // ---- Money ----
