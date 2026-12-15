@@ -118,6 +118,8 @@ class ToolshopTest {
         // The load event can stall on this site, so the Search box is the readiness signal.
         page.navigate(HOME_URL, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED));
         assertThat(searchBox()).isVisible();
+        // Searching before the initial list arrives lets that slower response overwrite the search results.
+        assertThat(page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setLevel(5)).first()).isVisible();
     }
 
     private Locator searchBox() {
