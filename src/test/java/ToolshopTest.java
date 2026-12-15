@@ -26,8 +26,9 @@ class ToolshopTest {
 
     private static final String HOME_URL = "https://practicesoftwaretesting.com";
     private static final String ADDED_MESSAGE = "Product added to shopping cart.";
-    // The live site can respond slowly, and its add toast outlasts Playwright's 5-second default.
-    private static final double ASSERTION_TIMEOUT_MS = 15_000;
+    // Upper limits for a live site that sometimes stalls; waits still end as soon as the page is ready.
+    private static final double ASSERTION_TIMEOUT_MS = 30_000;
+    private static final double NAVIGATION_TIMEOUT_MS = 60_000;
     private static final Pattern MONEY = Pattern.compile("\\$(\\d{1,3}(?:,\\d{3})+|\\d+)(\\.\\d{2})");
 
     private static Playwright playwright;
@@ -61,6 +62,7 @@ class ToolshopTest {
     @BeforeEach
     void openContext() {
         context = browser.newContext();
+        context.setDefaultNavigationTimeout(NAVIGATION_TIMEOUT_MS);
         page = context.newPage();
     }
 
