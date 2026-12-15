@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the submission ZIP: ToolshopTest.java, the ai-logs folder and the MP4, and nothing else.
+# Builds the submission ZIP: ToolshopTest.java, the ai-log folder and the MP4, and nothing else.
 # Usage: ./package-submission.sh /path/to/video.mp4 [output.zip]
 set -euo pipefail
 
@@ -9,8 +9,8 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 VIDEO="${1:-}"
 OUT="${2:-$ROOT/Final422-submission.zip}"
 TEST="$ROOT/src/test/java/ToolshopTest.java"
-LOGS="$ROOT/ai-logs"
-LOG_NAME="02-working-chat-claude-code-2026-12-14"
+LOGS="$ROOT/ai-log"
+LOG="$LOGS/01-claude-code-chat.md"
 SESSION="00a129a6-a192-4f15-9c1e-573e00054f8f"
 TRANSCRIPTS="${TRANSCRIPTS:-$HOME/.claude/projects/$(echo "$ROOT" | tr '/' '-')}"
 
@@ -21,19 +21,15 @@ case "$VIDEO" in *.mp4|*.MP4) ;; *) fail "not an .mp4 file: $VIDEO" ;; esac
 [ -s "$TEST" ] || fail "missing $TEST"
 [ -s "$TRANSCRIPTS/$SESSION.jsonl" ] || fail "missing transcript: $TRANSCRIPTS/$SESSION.jsonl"
 
-# Refresh the working-chat export so it includes everything up to this run.
-mkdir -p "$LOGS"
-cp -p "$TRANSCRIPTS/$SESSION.jsonl" "$LOGS/$LOG_NAME.jsonl"
-if [ -d "$TRANSCRIPTS/$SESSION/tool-results" ]; then
-  mkdir -p "$LOGS/$LOG_NAME-tool-results"
-  cp -Rp "$TRANSCRIPTS/$SESSION/tool-results/." "$LOGS/$LOG_NAME-tool-results/"
-fi
+# Rebuild the cleaned log so it includes everything up to this run.
+python3 "$ROOT/build-ai-log.py" "$TRANSCRIPTS/$SESSION.jsonl" "$LOG"
+[ -z "$(find "$LOGS" -type f ! -name '*.md' ! -name .DS_Store)" ] || fail "ai-log should contain only Markdown files"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/stage" "$WORK/check"
 cp -p "$TEST" "$WORK/stage/ToolshopTest.java"
-cp -Rp "$LOGS" "$WORK/stage/ai-logs"
+cp -Rp "$LOGS" "$WORK/stage/ai-log"
 cp -p "$VIDEO" "$WORK/stage/$(basename "$VIDEO")"
 find "$WORK/stage" -name .DS_Store -delete
 
@@ -48,4 +44,3 @@ mv -f "$WORK/submission.zip" "$OUT"
 
 echo "Verified: $OUT"
 unzip -l "$OUT"
-ls "$LOGS"/01-* >/dev/null 2>&1 || echo "WARNING: no planning chat (ai-logs/01-*) is included." >&2
