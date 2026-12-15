@@ -1,4 +1,5 @@
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -176,5 +177,18 @@ class ToolshopTest {
                     "Expected a dollar amount like $20.33 or $1,234.56 but the page showed: \"" + displayed + "\"");
         }
         return new BigDecimal(text.substring(1).replace(",", ""));
+    }
+
+    /** Checks unit price x quantity against the displayed line total and returns the computed amount. */
+    private BigDecimal assertLineTotal(Locator row) {
+        assertThat(rowQuantity(row)).hasValue(Pattern.compile("^[1-9]\\d*$"));
+        BigDecimal quantity = new BigDecimal(rowQuantity(row).inputValue());
+        BigDecimal unitPrice = parseMoney(rowUnitPrice(row).innerText());
+        BigDecimal displayed = parseMoney(rowLineTotal(row).innerText());
+        BigDecimal computed = unitPrice.multiply(quantity);
+        // compareTo ignores scale, so 40.6 and 40.60 count as equal.
+        assertEquals(0, computed.compareTo(displayed),
+                () -> unitPrice + " x " + quantity + " = " + computed + " but the line total shows " + displayed);
+        return computed;
     }
 }
