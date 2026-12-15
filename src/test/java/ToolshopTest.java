@@ -135,4 +135,13 @@ class ToolshopTest {
         return page.getByRole(AriaRole.TABLE).filter(new Locator.FilterOptions().setHas(
                 page.getByRole(AriaRole.COLUMNHEADER, new Page.GetByRoleOptions().setName("Item").setExact(true))));
     }
+
+    private Locator cartRow(String productName) {
+        return rowWithCell(productName);
+    }
+
+    private Locator rowWithCell(String cellName) {
+        return cartTable().getByRole(AriaRole.ROW).filter(new Locator.FilterOptions().setHas(
+                page.getByRole(AriaRole.CELL, new Page.GetByRoleOptions().setName(cellName).setExact(true))));
+    }
 }
