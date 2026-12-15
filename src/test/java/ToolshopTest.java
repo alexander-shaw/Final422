@@ -40,8 +40,6 @@ class ToolshopTest {
     static void launchBrowser() {
         PlaywrightAssertions.setDefaultAssertionTimeout(ASSERTION_TIMEOUT_MS);
         playwright = Playwright.create();
-        // Toolshop publishes its test ids as data-test; they are used only where no semantic locator fits.
-        playwright.selectors().setTestIdAttribute("data-test");
         browser = playwright.chromium().launch();
     }
 
@@ -99,18 +97,18 @@ class ToolshopTest {
         assertEquals(0, expectedTotal.compareTo(actualTotal),
                 () -> "Cart total: expected " + expectedTotal + " but the summary shows " + actualTotal);
 
-        proceedFromCart();
+        proceedToCheckout();
         assertThat(guestTab()).isVisible();
         openGuestForm();
         submitGuestDetails("casey.tester@example.com", "Casey", "Tester");
         assertThat(guestConfirmation())
                 .hasText("Continuing as guest: Casey Tester (casey.tester@example.com)");
 
-        proceedFromGuestConfirmation();
+        proceedToCheckout();
         assertThat(stepHeading("Billing Address")).isVisible();
         fillBillingAddress("United States of America (the)", "99163", "12");
 
-        proceedFromBilling();
+        proceedToCheckout();
         assertThat(stepHeading("Payment")).isVisible();
         paymentMethod().selectOption(new SelectOption().setLabel("Cash on Delivery"));
         assertThat(paymentMethod()).hasValue("cash-on-delivery");
@@ -165,7 +163,7 @@ class ToolshopTest {
         assertThat(productQuantity()).hasValue("1");
         addToCart();
         openCart();
-        proceedFromCart();
+        proceedToCheckout();
         openGuestForm();
 
         submitGuestDetails(email, firstName, lastName);
@@ -203,13 +201,14 @@ class ToolshopTest {
     private void searchFor(String productName) {
         searchBox().fill(productName);
         page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search").setExact(true)).click();
+        // The caption confirms that the page has switched from the initial list to this search.
+        assertThat(page.getByRole(AriaRole.HEADING,
+                new Page.GetByRoleOptions().setName("Searched for: " + productName).setExact(true))).isVisible();
         assertThat(resultHeading(productName)).isVisible();
     }
 
     private Locator resultHeading(String productName) {
-        // Fallback: the results container has no role or name, only this completed-search test id.
-        return page.getByTestId("search_completed")
-                .getByRole(AriaRole.HEADING, new Locator.GetByRoleOptions().setName(productName).setExact(true));
+        return page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(productName).setExact(true));
     }
 
     // ---- Product page ----
@@ -276,35 +275,33 @@ class ToolshopTest {
     }
 
     private Locator rowUnitPrice(Locator row) {
-        // Fallback: the Price cell's only accessible name is its changing amount.
-        return row.getByTestId("product-price");
+        return moneyCells(row).first();
     }
 
     private Locator rowLineTotal(Locator row) {
-        // Fallback: the Total cell's only accessible name is its changing amount.
-        return row.getByTestId("line-price");
+        return moneyCells(row).last();
+    }
+
+    /** A product row's dollar amounts in column order: Price, then Total. The summary row has only its total. */
+    private Locator moneyCells(Locator row) {
+        return row.getByRole(AriaRole.CELL).filter(new Locator.FilterOptions().setHasText("$"));
     }
 
     private Locator removeButton(Locator row) {
-        // CSS fallback: the red control is an icon link with no role, name or test id.
+        // CSS fallback: the red control is an icon-only link with no role, label, placeholder or text.
         return row.locator("a.btn-danger");
     }
 
     private Locator cartTotal() {
-        // Fallback: the summary amount's only accessible name is its changing value.
-        return rowWithCell("Total").getByTestId("cart-total");
+        return moneyCells(rowWithCell("Total"));
     }
 
     // ---- Checkout ----
 
-    private void proceedFromCart() {
-        checkoutButton("proceed-1").click();
-    }
-
-    private Locator checkoutButton(String stepTestId) {
-        // Every step's button has the same role and name, so the test id is needed to pin down the step.
-        return page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Proceed to checkout").setExact(true))
-                .and(page.getByTestId(stepTestId));
+    /** Leaves the current step; every step uses the same button name, but only the current one is visible. */
+    private void proceedToCheckout() {
+        page.getByRole(AriaRole.BUTTON,
+                new Page.GetByRoleOptions().setName("Proceed to checkout").setExact(true)).click();
     }
 
     private Locator guestTab() {
@@ -341,10 +338,6 @@ class ToolshopTest {
                 .filter(new Locator.FilterOptions().setHasText("Continuing as guest"));
     }
 
-    private void proceedFromGuestConfirmation() {
-        checkoutButton("proceed-2-guest").click();
-    }
-
     private Locator stepHeading(String stepName) {
         return page.getByRole(AriaRole.HEADING, new Page.GetByRoleOptions().setName(stepName).setExact(true));
     }
@@ -366,10 +359,6 @@ class ToolshopTest {
 
     private Locator billingField(String label) {
         return page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName(label).setExact(true));
-    }
-
-    private void proceedFromBilling() {
-        checkoutButton("proceed-3").click();
     }
 
     private Locator paymentMethod() {
