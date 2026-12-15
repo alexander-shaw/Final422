@@ -19,6 +19,9 @@ TRANSCRIPTS="${TRANSCRIPTS:-$HOME/.claude/projects/$(echo "$ROOT" | tr '/' '-')}
 case "$VIDEO" in *.mp4|*.MP4) ;; *) fail "not an .mp4 file: $VIDEO" ;; esac
 [ "$(head -c 8 "$VIDEO" | tail -c 4)" = "ftyp" ] || fail "file has no MP4 header: $VIDEO"
 [ -s "$TEST" ] || fail "missing $TEST"
+for message in "Email is required" "Email format is invalid" "First name is required" "Last name is required"; do
+  grep -qF "$message" "$TEST" || fail "T3 has no case for: $message"
+done
 [ -s "$TRANSCRIPTS/$SESSION.jsonl" ] || fail "missing transcript: $TRANSCRIPTS/$SESSION.jsonl"
 
 # Rebuild the cleaned log so it includes everything up to this run.
